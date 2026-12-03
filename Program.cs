@@ -1,24 +1,52 @@
-namespace TestProject {
-    public class Program {
-        public static void Main(string[] args) {
-            var builder = WebApplication.CreateBuilder(args);
+using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.Http.Features;
+using TestProject.Middleware;
+using TestProject.Options;
+using TestProject.Services;
 
-            // Add services to the container.
+namespace TestProject;
 
-            builder.Services.AddControllers();
+public class Program
+{
+    public static void Main(string[] args)
+    {
+        var builder = WebApplication.CreateBuilder(args);
 
-            var app = builder.Build();
+        var fileBrowserSection = builder.Configuration.GetSection(FileBrowserOptions.SectionName);
+        builder.Services.Configure<FileBrowserOptions>(fileBrowserSection);
 
-            // Configure the HTTP request pipeline.
+        var maxUploadBytes = fileBrowserSection.GetValue<long?>("MaxUploadSizeBytes") ?? 100L * 1024 * 1024;
+        builder.WebHost.ConfigureKestrel(kestrel =>
+        {
+            kestrel.Limits.MaxRequestBodySize = maxUploadBytes;
+        });
+        builder.Services.Configure<FormOptions>(form =>
+        {
+            form.MultipartBodyLengthLimit = maxUploadBytes;
+        });
 
-            app.UseHttpsRedirection();
+        builder.Services.AddSingleton<ISafePathResolver, SafePathResolver>();
+        builder.Services.AddScoped<IFileSystemService, FileSystemService>();
 
-            app.UseDefaultFiles();
-            app.UseStaticFiles();
+        builder.Services.AddExceptionHandler<ApiExceptionHandler>();
+        builder.Services.AddProblemDetails();
 
-            app.MapControllers();
+        builder.Services.AddControllers()
+            .AddJsonOptions(options =>
+            {
+                options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+            });
 
-            app.Run();
-        }
+        var app = builder.Build();
+
+        app.UseExceptionHandler();
+        app.UseHttpsRedirection();
+
+        app.UseDefaultFiles();
+        app.UseStaticFiles();
+
+        app.MapControllers();
+
+        app.Run();
     }
 }

@@ -45,3 +45,6 @@ bld/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Compiled TypeScript output (regenerated automatically by dotnet build)
+wwwroot/js/

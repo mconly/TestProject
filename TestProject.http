@@ -1,0 +1,48 @@
+@baseUrl = https://localhost:7146
+
+### Browse home directory
+GET {{baseUrl}}/api/files/browse?sort=name&dir=asc
+
+### Browse subfolder
+GET {{baseUrl}}/api/files/browse?path=Documents&sort=size&dir=desc
+
+### Search recursively
+GET {{baseUrl}}/api/files/search?q=sales&path=
+
+### Download file
+GET {{baseUrl}}/api/files/download?path=README.txt
+
+### Create folder
+POST {{baseUrl}}/api/files/folder
+Content-Type: application/json
+
+{
+  "parentPath": "",
+  "name": "DemoFolder"
+}
+
+### Copy file
+POST {{baseUrl}}/api/files/copy
+Content-Type: application/json
+
+{
+  "sourcePath": "README.txt",
+  "destinationPath": "DemoFolder/README-copy.txt",
+  "overwrite": true
+}
+
+### Move / rename file
+POST {{baseUrl}}/api/files/move
+Content-Type: application/json
+
+{
+  "sourcePath": "DemoFolder/README-copy.txt",
+  "destinationPath": "DemoFolder/README-renamed.txt",
+  "overwrite": true
+}
+
+### Delete folder recursively
+DELETE {{baseUrl}}/api/files?path=DemoFolder&recursive=true
+
+### Path traversal protection check (expected: 403 Forbidden)
+GET {{baseUrl}}/api/files/browse?path=../../Windows

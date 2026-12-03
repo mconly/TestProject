@@ -1,10 +1,26 @@
-﻿<!DOCTYPE html>
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
     <meta charset="utf-8" />
-    <title></title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>File &amp; Directory Browser</title>
+    <link rel="stylesheet" href="/css/app.css" />
 </head>
 <body>
-    Hello World!
+    <main class="host-shell">
+        <section class="host-card">
+            <h1>File &amp; Directory Browser</h1>
+            <p class="host-subtitle">
+                Browse, search, upload, download, and manage files from the configured server home directory.
+                All UI state is deep-linkable in the URL.
+            </p>
+            <div class="host-actions">
+                <button id="open-file-browser-btn" type="button" class="fb-btn fb-btn--primary fb-btn--lg">
+                    Open File Browser
+                </button>
+            </div>
+        </section>
+    </main>
+    <script type="module" src="/js/main.js"></script>
 </body>
 </html>
